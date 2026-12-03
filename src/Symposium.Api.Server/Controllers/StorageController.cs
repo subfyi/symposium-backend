@@ -21,7 +21,9 @@ public class StorageController(IConfiguration configuration) : ControllerBase
         types.TryGetContentType(name, out var contentType);
         contentType ??= "application/octet-stream";
         var inline = contentType is "application/pdf" or "image/png" or "image/jpeg" or
-            "image/gif" or "image/webp" or "text/plain";
+            "image/gif" or "image/webp" or "text/plain" ||
+            contentType.StartsWith("video/", StringComparison.Ordinal) ||
+            contentType.StartsWith("audio/", StringComparison.Ordinal);
         Response.Headers["X-Content-Type-Options"] = "nosniff";
         Response.Headers["Content-Security-Policy"] = "sandbox";
         return PhysicalFile(path, contentType, dl == "1" || !inline ? name : null,

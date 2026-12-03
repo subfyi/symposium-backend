@@ -45,6 +45,18 @@ public sealed class StorageControllerTests : IDisposable
     }
 
     [Theory]
+    [InlineData("presentation.mp4", "video/mp4")]
+    [InlineData("recording.mp3", "audio/mpeg")]
+    public async Task MediaFilesSupportInlinePlayback(string name, string expectedType)
+    {
+        await Controller("media").Upload(folder, name, Sign(name), "1", default);
+        var result = Assert.IsType<PhysicalFileResult>(Controller().Read(folder, name, Sign(name), null));
+        Assert.Equal(expectedType, result.ContentType);
+        Assert.True(string.IsNullOrEmpty(result.FileDownloadName));
+        Assert.True(result.EnableRangeProcessing);
+    }
+
+    [Theory]
     [InlineData("../escape.pdf")]
     [InlineData("..")]
     [InlineData("folder\\escape.pdf")]
