@@ -29,7 +29,7 @@ public sealed class WebDavClient : IDisposable
 
     public async Task<(string contentType, long size)> Head(string path)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Head, path);
+        using var request = new HttpRequestMessage(HttpMethod.Head, EscapePath(path));
         using var response = await _httpClient.SendAsync(request);
         response.EnsureSuccessStatusCode();
 
@@ -41,18 +41,18 @@ public sealed class WebDavClient : IDisposable
     }
 
     public Task<Stream> Get(string path)
-        => _httpClient.GetStreamAsync(path);
+        => _httpClient.GetStreamAsync(EscapePath(path));
 
     public async Task Delete(string path)
     {
-        var response = await _httpClient.DeleteAsync(path);
+        var response = await _httpClient.DeleteAsync(EscapePath(path));
         response.EnsureSuccessStatusCode();
     }
 
     public async Task<long> Upload(string path, Stream body, string? mime = null, CancellationToken cancellationToken = default)
     {
         await using var countingStream = new CountingStream(body);
-        using var request = new HttpRequestMessage(HttpMethod.Put, path);
+        using var request = new HttpRequestMessage(HttpMethod.Put, EscapePath(path));
         using var requestBody = new StreamContent(countingStream);
 
         requestBody.Headers.ContentType = new(mime ?? "application/octet-stream");
@@ -66,7 +66,7 @@ public sealed class WebDavClient : IDisposable
 
     public async Task Mkdir(string folder)
     {
-        using var request = new HttpRequestMessage(MKCOL, folder);
+        using var request = new HttpRequestMessage(MKCOL, EscapePath(folder.TrimEnd('/') + "/"));
         using var response = await _httpClient.SendAsync(request);
         response.EnsureSuccessStatusCode();
     }
@@ -76,6 +76,9 @@ public sealed class WebDavClient : IDisposable
         _httpClient.Dispose();
         _handler.Dispose();
     }
+
+    internal static string EscapePath(string path) =>
+        string.Join('/', path.Split('/').Select(Uri.EscapeDataString));
 
     private sealed class CountingStream : Stream
     {
@@ -177,7 +180,7 @@ internal sealed class UrlSigner
         var token = Convert.ToBase64String(hmac).Replace('+', '-').Replace('/', '_').TrimEnd('=');
 
         var sb = new System.Text.StringBuilder();
-        sb.Append(path);
+        sb.Append(WebDavClient.EscapePath(path));
         sb.Append("?token=");
         sb.Append(token);
 

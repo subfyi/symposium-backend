@@ -68,7 +68,7 @@ public sealed class FileService
             if (!proposedHash.SequenceEqual(computedHash))
             {
                 await _webDavClient.Delete($"{id}/{name}");
-                await _webDavClient.Delete($"{id}");
+                await _webDavClient.Delete($"{id}/");
 
                 throw new InvalidOperationException("Hash mismatch!");
             }
