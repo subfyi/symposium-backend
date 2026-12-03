@@ -1,6 +1,6 @@
 # Symposium Backend
 
-Layered .NET 10 backend created from the `Template.Backend` architecture.
+Layered .NET 11 backend created from the `Template.Backend` architecture.
 
 ## Projects
 
@@ -12,7 +12,7 @@ Layered .NET 10 backend created from the `Template.Backend` architecture.
 
 ## Configuration
 
-Use .NET 10. The host requires `database` (PostgreSQL), independent random `jwt`
+Use .NET 11 SDK (11.0.100 or a newer stable 11.0 feature band). The host requires `database` (PostgreSQL), independent random `jwt`
 and `hash` values of at least 32 characters, and `authentication:clients`.
 See `src/Symposium.Api.Server/appsettings.example.json` for all configuration keys.
 It contains placeholders only and is deliberately rejected until configured.

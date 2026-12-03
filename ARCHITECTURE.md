@@ -1,6 +1,11 @@
 # Architecture
 
-This template implements a layered .NET 10 backend built around PostgreSQL, EF Core, and WebDav-based file storage. The architecture is split across five projects with clear separation of concerns.
+This project implements a layered .NET 11 backend built around PostgreSQL, EF Core, and WebDav-based file storage. The architecture is split across five projects with clear separation of concerns.
+
+The runtime and target frameworks use .NET 11. The database stack intentionally
+stays on EF Core 10.0.15, Npgsql EF provider 10.0.4 and Projectables 6.0.6.
+The EF CLI matches EF Core 10 and allows runtime roll-forward to .NET 11.
+No database schema migration is required for this runtime upgrade.
 
 ## Project Structure
 

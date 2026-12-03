@@ -45,7 +45,10 @@ does not deploy. Do not run `--push` until the production cutover is approved.
 ## Server prerequisites
 
 The `.github/workflows/deploy.yml` workflow uses an Ubuntu 24.04 GitHub-hosted
-runner and installs .NET 10. Configure repository secrets:
+runner and installs .NET 11. The SDK is constrained by `global.json` to stable
+11.0 releases. Self-contained Linux releases include the .NET 11 runtime; the
+server does not need a separate shared runtime upgrade. EF Core remains on
+10.0.15 for Projectables compatibility. Configure repository secrets:
 
 - `DEPLOY_SSH_KEY`: dedicated private SSH key for the `iseser` account.
 - `DEPLOY_SSH_TARGET`: verified deployment `user@hostname`.
