@@ -70,4 +70,4 @@ if ! git push origin "refs/tags/$tag"; then
   printf 'Push failed. Local tag retained; retry with: git push origin refs/tags/%s\n' "$tag" >&2
   exit 1
 fi
-printf 'Published %s. Follow the Deploy Backend workflow in Gitea Actions.\n' "$tag"
+printf 'Published %s. Follow the Deploy Backend workflow in GitHub Actions.\n' "$tag"
