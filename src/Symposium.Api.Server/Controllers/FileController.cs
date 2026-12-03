@@ -43,7 +43,7 @@ public class FileController : ControllerBase
 
         return Ok(new StartUpload
         {
-            upload_url = url.ToString(),
+            upload_url = url.AbsoluteUri,
             complete_url = requestSigning.SignRequest("DELETE", $"/file/{Uri.EscapeDataString(name)}/end",
                 new Dictionary<string, string>
                 {
