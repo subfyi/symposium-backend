@@ -65,10 +65,31 @@ See `FUNCTIONAL_WORKFLOWS.md` for functional coverage and migration requirements
 
 The manual workflow accepts `version` and `deploy` inputs. `deploy=false` builds
 and tests without server access. A `v*` tag push builds and deploys automatically.
-The initial Robinsoft installation uses a new PostgreSQL database named `iseser`,
-with both existing migrations applied. Subsequent startup migrations are disabled.
-SMTP points to the local Postfix relay. WebDAV/CDN and legacy data/files remain
-to be configured before a live data cutover. The public domain still points to
-Vercel until its DNS is changed. HTTP routing is installed on Robinsoft, and
-`/etc/nginx/sites-available/iseser-https.conf.pending` holds the HTTPS configuration
-to activate when certificate validation can reach this server.
+The live Robinsoft database is `iseser`. The 2026-12-03 cutover imported 401 users,
+590 articles, 1,569 authors, 670 attachment records and 26 comments from the verified
+`web.sub.fyi` database `iseser_ises`. User IDs and BCrypt password hashes are
+preserved. Existing Laravel sessions require a new sign-in. All source tables
+are retained in the restricted `legacy_import` schema and in root-only backups
+under `/root/iseser-migration-20261203` on both servers.
+
+The website is `https://iseser.com`, the portal is `https://iseser.com/portal/`,
+and the API is `https://iseser.com/api`. Legacy portal and API hosts redirect to
+these primary paths. Nginx manages public HTTPS certificate renewal through its
+existing ACME issuer. Member registration is enabled, and startup migrations
+remain disabled.
+
+Mail remains on the original `web.sub.fyi` account using STARTTLS on port 587.
+Mail-related DNS records retain their existing values. SMTP authentication was
+verified without sending an email message.
+
+Legacy public documents are in `/home/iseser/legacy-public/doc` and legacy uploads
+in `/home/iseser/legacy-public/uploads`. The copied 1,175 files were verified by
+SHA-256 manifest. All 534 local attachment references exist, and the 136 Google
+Drive references retain their original destinations.
+
+New uploads use `/home/iseser/uploads`. The API connects to authenticated WebDAV
+on `127.0.0.1:7481`; browsers use signed `/api/storage` URLs. `storage:localRoot`
+selects the local signed-file handler. The public upload handler creates new
+files and rejects attempts to overwrite existing files using a download token.
+The Next.js server uses the internal API on `127.0.0.1:7482`, while browser requests
+use the public `/api` path. Both internal listeners bind only to loopback.
