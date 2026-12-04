@@ -151,7 +151,7 @@ try {
   assert(!list.data.some(a => a.id === draft.id));
   await request('/articles?itemPerPage=0', { status: 400 });
   await request('/articles/years');
-  const ownPayload = {en_title: 'Member paper', en_abstract: 'Abstract', pap_keyword: 'Ecology|Climate', paper_approved: true, video_approved: true, pap_creater: '999',
+  const ownPayload = {en_title: 'Member paper', en_abstract: 'Abstract', pap_keyword: 'Ecology|Climate', paper_approved: true, legacy_archive_published: true, video_approved: true, pap_creater: '999',
     authors: [{first_name: 'Test', last_name: 'Author', email: memberEmail, correspond: true, presenter: true}]};
   let own = await request('/submission', {token: member, method: 'PUT', body: ownPayload});
   assert.equal(own.pap_creater, String(me.id)); assert.equal(own.paper_approved, false);

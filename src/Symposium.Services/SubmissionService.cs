@@ -15,7 +15,7 @@ public sealed class SubmissionPermissionException : Exception
 
 public sealed class SubmissionLockedException : Exception
 {
-    public SubmissionLockedException() : base("Approved or deleted submissions cannot be edited by members.") { }
+    public SubmissionLockedException() : base("Published or deleted submissions cannot be edited by members.") { }
 }
 
 public sealed class SubmissionService(AppDbContext db, SubmissionNotificationService notifications)
@@ -25,7 +25,7 @@ public sealed class SubmissionService(AppDbContext db, SubmissionNotificationSer
         var entity = id == null ? new articles { created_at = DateTimeOffset.UtcNow, pap_status = "0", title_year = DateTimeOffset.UtcNow.Year.ToString() }
             : await db.Set<articles>().SingleOrDefaultAsync(a => a.id == id) ?? throw new KeyNotFoundException();
         if (!admin && id != null && entity.pap_creater != actorId.ToString()) throw new SubmissionPermissionException();
-        if (!admin && (entity.paper_approved == true || entity.pap_status == "3")) throw new SubmissionLockedException();
+        if (!admin && (entity.paper_approved == true || entity.legacy_archive_published || entity.pap_status == "3")) throw new SubmissionLockedException();
         if (string.IsNullOrWhiteSpace(model.en_title) || model.en_title.Length > 10000 || model.en_abstract?.Length > 200000)
             throw new ArgumentException("A title is required and text must fit the submission limits.");
         if (!admin && (string.IsNullOrWhiteSpace(model.en_abstract) || model.authors is not { Count: > 0 }))

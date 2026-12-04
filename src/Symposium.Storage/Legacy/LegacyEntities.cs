@@ -104,6 +104,7 @@ public class articles
     public bool? video_approved { get; set; }
     public string? title_year { get; set; }
     public bool? paper_approved { get; set; }
+    public bool legacy_archive_published { get; set; }
     public string? paper_page { get; set; }
     public string? paper_page_end { get; set; }
     public string? paper_abst_page { get; set; }

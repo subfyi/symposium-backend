@@ -10,7 +10,7 @@ public static class ArticlesExtensions
         string? year = null, bool orals = false, bool posters = false, bool presentation = false)
     {
         return source
-            .Where(a => a.paper_approved == true && a.pap_status != "3")
+            .Where(a => (a.paper_approved == true || a.legacy_archive_published) && a.pap_status != "3")
             .Where(a => year == null || a.title_year == year)
             .Where(a => !orals || a.pre_type == "463" || a.pre_type == "116" || a.pre_type == "97")
             .Where(a => !posters || a.pre_type == "98")

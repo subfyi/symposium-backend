@@ -17,7 +17,7 @@ namespace Symposium.Storage.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.7")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -295,6 +295,9 @@ namespace Symposium.Storage.Migrations
 
                     b.Property<int?>("full_paper_dosya_id")
                         .HasColumnType("integer");
+
+                    b.Property<bool>("legacy_archive_published")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("mes_congress")
                         .HasColumnType("text");

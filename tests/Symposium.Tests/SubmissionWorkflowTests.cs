@@ -33,6 +33,7 @@ public class SubmissionWorkflowTests
         var id = await service.Save(null, Payload(), 1, false);
         var row = await db.Set<articles>().SingleAsync();
         Assert.Equal("1", row.pap_creater); Assert.False(row.paper_approved); Assert.False(row.video_approved);
+        Assert.False(row.legacy_archive_published);
         Assert.Null(row.pap_payment); Assert.NotEqual("1999", row.title_year);
         await service.Save(id, Payload() with { en_title = "Updated" }, 1, false);
         Assert.Equal("Updated", row.en_title);
@@ -63,6 +64,22 @@ public class SubmissionWorkflowTests
         await service.AddComment(id, "Question", 1, false);
         Assert.Single(db.Set<submission_comment>());
         Assert.Contains(db.Set<submission_notification>(), a => a.recipient == "admin@example.test" && a.kind == "comment");
+    }
+
+    [Fact]
+    public async Task LegacyArchiveRemainsUnapprovedButLocksMemberEdits()
+    {
+        await using var db = await Database();
+        var service = Service(db);
+        var id = await service.Save(null, Payload(), 1, false);
+        var row = await db.Set<articles>().SingleAsync();
+        row.legacy_archive_published = true;
+        await db.SaveChangesAsync();
+        await Assert.ThrowsAsync<SubmissionLockedException>(() => service.Save(id, Payload(), 1, false));
+        await service.AddComment(id, "Archive question", 1, false);
+        Assert.Single(db.Set<submission_comment>());
+        Assert.False(row.paper_approved);
+        Assert.DoesNotContain(db.Set<submission_notification>(), a => a.kind == "approved");
     }
 
     [Fact]

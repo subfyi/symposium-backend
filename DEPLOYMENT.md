@@ -96,3 +96,22 @@ selects the local signed-file handler. The public upload handler creates new
 files and rejects attempts to overwrite existing files using a download token.
 The Next.js server uses the internal API on `127.0.0.1:7482`, while browser requests
 use the public `/api` path. Both internal listeners bind only to loopback.
+
+## Legacy Archive Visibility
+
+Migration `20261204071521_AddLegacyArchiveVisibility` adds the server-managed
+`articles.legacy_archive_published` flag, defaulting to false. It does not alter
+approval status. Only approved papers or explicitly flagged legacy archives are
+public, and deleted papers remain hidden. Members cannot change the flag or edit
+published archives; comments still use the existing owner/admin authorization.
+
+Before deploying this release, back up the database and current backend release,
+apply the reviewed additive migration, then run `scripts/publish-legacy-archives.sql`
+as the database operator. The script checks the retained Laravel source and exact
+2018/2019 counts (98/58 and 150/37 oral/poster), and marks only those 343 original
+records. It is transactional and rerunnable; changed counts abort the operation.
+No approval notifications are queued and `paper_approved` is preserved.
+
+For rollback, restore the previous backend archive first; the added column and
+flags can remain because old code ignores them. The pre-change database dump
+is retained for a separately reviewed database restore if needed.
